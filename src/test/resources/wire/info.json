@@ -1,0 +1,68 @@
+{
+  "status" : 200,
+  "body" : [ {
+    "functionGroupCode" : "discoveryProvider",
+    "kinds" : [ "Cryptosense" ],
+    "endPoints" : [ {
+      "uuid" : null,
+      "name" : "listAvailableProjects",
+      "context" : "/v1/discoveryProvider/listAvailableProjects",
+      "method" : "POST",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "listAttributeDefinitions",
+      "context" : "/v1/discoveryProvider/{kind}/attributes",
+      "method" : "GET",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "getDiscovery",
+      "context" : "/v1/discoveryProvider/discover/{uuid}",
+      "method" : "POST",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "checkHealth",
+      "context" : "/v1/health",
+      "method" : "GET",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "discoverCertificate",
+      "context" : "/v1/discoveryProvider/discover",
+      "method" : "POST",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "deleteDiscovery",
+      "context" : "/v1/discoveryProvider/discover/{uuid}",
+      "method" : "DELETE",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "listSupportedFunctions",
+      "context" : "/v1",
+      "method" : "GET",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "listAvailableReports",
+      "context" : "/v1/discoveryProvider/listAvailableReports/{projectId}",
+      "method" : "POST",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "validateAttributes",
+      "context" : "/v1/discoveryProvider/{kind}/attributes/validate",
+      "method" : "POST",
+      "required" : false
+    }, {
+      "uuid" : null,
+      "name" : "listCertificates",
+      "context" : "/v1/discoveryProvider/listCertificates/{reportId}",
+      "method" : "POST",
+      "required" : false
+    } ]
+  } ]
+}

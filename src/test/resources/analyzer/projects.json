@@ -1,0 +1,26 @@
+{
+  "data": {
+    "viewer": {
+      "organization": {
+        "projects": {
+          "edges": [
+            {
+              "node": {
+                "id": "UHJvamVjdDo4MDc=",
+                "name": "Java Demo",
+                "api": "JAVA"
+              }
+            },
+            {
+              "node": {
+                "id": "UHJvamVjdDo4MDg=",
+                "name": "PKCS #11 Demo",
+                "api": "PKCS11_FUZZING"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

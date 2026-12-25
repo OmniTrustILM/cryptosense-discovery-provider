@@ -1,0 +1,177 @@
+{
+  "status" : 200,
+  "body" : {
+    "uuid" : "generated",
+    "name" : "wire-stored",
+    "status" : "completed",
+    "totalCertificatesDiscovered" : 1,
+    "certificateData" : [ {
+      "uuid" : "generated",
+      "base64Content" : "stored",
+      "meta" : [ {
+        "version" : 2,
+        "uuid" : "88b104ec-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerUrl",
+        "description" : "Analyzer URL from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "http://localhost/report/5731/certificates/160476",
+          "data" : "http://localhost/report/5731/certificates/160476"
+        } ],
+        "type" : "meta",
+        "contentType" : "integer",
+        "properties" : {
+          "label" : "Analyzer URL",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "88b107d0-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerProjectName",
+        "description" : "Project Name from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "Java Demo",
+          "data" : "Java Demo"
+        } ],
+        "type" : "meta",
+        "contentType" : "integer",
+        "properties" : {
+          "label" : "Project Name",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "88b109ce-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerProjectId",
+        "description" : "Project ID from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "807",
+          "data" : "807"
+        } ],
+        "type" : "meta",
+        "contentType" : "string",
+        "properties" : {
+          "label" : "Analyzer URL",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "88b10b2c-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerReportName",
+        "description" : "Report Name from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "Report 1",
+          "data" : "Report 1"
+        } ],
+        "type" : "meta",
+        "contentType" : "string",
+        "properties" : {
+          "label" : "Report Name",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "88b1102c-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerReportId",
+        "description" : "Report ID from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "5731",
+          "data" : "5731"
+        } ],
+        "type" : "meta",
+        "contentType" : "string",
+        "properties" : {
+          "label" : "Report ID",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "88b1128e-60ee-11ed-9b6a-0242ac120002",
+        "name" : "analyzerCertificateId",
+        "description" : "Certificate ID from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "http://localhost/report/5731/certificates/160476",
+          "data" : "http://localhost/report/5731/certificates/160476"
+        } ],
+        "type" : "meta",
+        "contentType" : "string",
+        "properties" : {
+          "label" : "Certificate ID",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      }, {
+        "version" : 2,
+        "uuid" : "0ee5fc56-60f0-11ed-9b6a-0242ac120002",
+        "name" : "discoverySource",
+        "description" : "Discovery Source from where the certificate is discovered",
+        "content" : [ {
+          "reference" : "Analyzer",
+          "data" : "Analyzer"
+        } ],
+        "type" : "meta",
+        "contentType" : "string",
+        "properties" : {
+          "label" : "Discovery Source",
+          "visible" : true,
+          "group" : null,
+          "global" : false,
+          "overwrite" : false
+        }
+      } ]
+    } ],
+    "meta" : [ {
+      "version" : 2,
+      "uuid" : "d3d8bdf8-60ed-11ed-9b6a-0242ac120002",
+      "name" : "totalCertificates",
+      "description" : "Total Number of Certificates Discovered",
+      "content" : [ {
+        "reference" : "3",
+        "data" : 3
+      } ],
+      "type" : "meta",
+      "contentType" : "integer",
+      "properties" : {
+        "label" : "Total Certificates Discovered",
+        "visible" : true,
+        "group" : null,
+        "global" : false,
+        "overwrite" : false
+      }
+    }, {
+      "version" : 2,
+      "uuid" : "d3d8c136-60ed-11ed-9b6a-0242ac120002",
+      "name" : "incompleteCertificates",
+      "description" : "Incomplete Certificates",
+      "content" : [ {
+        "reference" : "1",
+        "data" : 1
+      } ],
+      "type" : "meta",
+      "contentType" : "integer",
+      "properties" : {
+        "label" : "Incomplete Certificates",
+        "visible" : true,
+        "group" : null,
+        "global" : false,
+        "overwrite" : false
+      }
+    } ]
+  }
+}
