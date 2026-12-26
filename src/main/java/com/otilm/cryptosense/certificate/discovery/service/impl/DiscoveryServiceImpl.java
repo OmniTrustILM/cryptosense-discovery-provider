@@ -134,67 +134,55 @@ public class DiscoveryServiceImpl implements DiscoveryService {
         // get the certificates
         List<AnalyzerCertificate> listOfAllCertificates = new ArrayList<AnalyzerCertificate>();
         List<AnalyzerCertificate> listOfIncompleteCertificates = new ArrayList<AnalyzerCertificate>();
+        boolean completed;
         if (selectedProject.getName().equals("ALL")) { // we need to search through all projects and reports
-            logger.info("Searching for certificates in ALL projects and report");
-            List<AnalyzerProject> listOfProjects = analyzerService.getAvailableProjects(analyzerRequestDto);
-            for (AnalyzerProject analyzerProject : listOfProjects) {
-                if (!analyzerProject.getName().equals("ALL")) {
-                    List<AnalyzerReport> listOfReports = analyzerService
-                            .getAvailableReports(analyzerRequestDto, analyzerProject.getId());
-                    for (AnalyzerReport analyzerReport : listOfReports) {
-                        if (!analyzerReport.getName().equals("ALL")) {
-                            logger
-                                    .info("Going to search in project {} and report {}", analyzerProject.getId(),
-                                            analyzerReport.getId());
-                            if (!discoverReport(analyzerRequestDto, history, analyzerProject, analyzerReport,
-                                    listOfAllCertificates, listOfIncompleteCertificates)) {
-                                return;
-                            }
-                        } else {
-                            logger.info("Not going to search in ALL report");
-                        }
-                    }
-                } else {
-                    logger.info("Not going to search in ALL project");
-                }
-            }
-        } else if (selectedReport.getName().equals("ALL")) { // we need to search through all reports in particular
-                                                             // project
-            logger.info("Searching for certificates in project {} and ALL reports", selectedProject.getId());
-            List<AnalyzerReport> listOfReports = analyzerService
-                    .getAvailableReports(analyzerRequestDto, selectedProject.getId());
-            for (AnalyzerReport analyzerReport : listOfReports) {
-                if (!analyzerReport.getName().equals("ALL")) {
-                    logger
-                            .info("Going to search in project {} and report {}", selectedProject.getId(),
-                                    analyzerReport.getId());
-                    if (!discoverReport(analyzerRequestDto, history, selectedProject, analyzerReport,
-                            listOfAllCertificates, listOfIncompleteCertificates)) {
-                        return;
-                    }
-                } else {
-                    logger.info("Not going to search in ALL report");
-                }
-            }
+            completed = discoverAllProjects(analyzerRequestDto, history, listOfAllCertificates,
+                    listOfIncompleteCertificates);
+        } else if (selectedReport.getName().equals("ALL")) { // we need to search through all reports in the project
+            completed = discoverAllReports(analyzerRequestDto, history, selectedProject, listOfAllCertificates,
+                    listOfIncompleteCertificates);
         } else { // there is a particular project and report to search for certificates
-            logger.info("Going to search in project {} and report {}", selectedProject.getId(), selectedReport.getId());
-            if (!discoverReport(analyzerRequestDto, history, selectedProject, selectedReport, listOfAllCertificates,
-                    listOfIncompleteCertificates)) {
-                return;
-            }
+            completed = discoverReport(analyzerRequestDto, history, selectedProject, selectedReport,
+                    listOfAllCertificates, listOfIncompleteCertificates);
+        }
+        if (!completed) {
+            return;
         }
 
-        logger
-                .info("Discovery {} has total of {} certificates", request.getName(),
-                        listOfAllCertificates == null ? 0 : listOfAllCertificates.size());
+        logger.info("Discovery {} has total of {} certificates", request.getName(), listOfAllCertificates.size());
         history.setStatus(DiscoveryStatus.COMPLETED);
 
         history
                 .setMeta(AttributeDefinitionUtils
-                        .serialize(getDiscoveryMeta(listOfAllCertificates == null ? 0 : listOfAllCertificates.size(),
-                                listOfIncompleteCertificates.size())));
+                        .serialize(
+                                getDiscoveryMeta(listOfAllCertificates.size(), listOfIncompleteCertificates.size())));
         discoveryHistoryService.setHistory(history);
         logger.info("Discovery Completed. Name of the discovery is {}", request.getName());
+    }
+
+    private boolean discoverAllProjects(AnalyzerRequestDto analyzerRequestDto, DiscoveryHistory history,
+            List<AnalyzerCertificate> allCertificates, List<AnalyzerCertificate> incompleteCertificates) {
+        logger.info("Searching for certificates in ALL projects");
+        for (AnalyzerProject project : analyzerService.getAvailableProjects(analyzerRequestDto)) {
+            if (!project.getName().equals("ALL") && !discoverAllReports(analyzerRequestDto, history, project,
+                    allCertificates, incompleteCertificates)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean discoverAllReports(AnalyzerRequestDto analyzerRequestDto, DiscoveryHistory history,
+            AnalyzerProject project, List<AnalyzerCertificate> allCertificates,
+            List<AnalyzerCertificate> incompleteCertificates) {
+        logger.info("Searching for certificates in project {} and ALL reports", project.getId());
+        for (AnalyzerReport report : analyzerService.getAvailableReports(analyzerRequestDto, project.getId())) {
+            if (!report.getName().equals("ALL") && !discoverReport(analyzerRequestDto, history, project, report,
+                    allCertificates, incompleteCertificates)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -205,6 +193,7 @@ public class DiscoveryServiceImpl implements DiscoveryService {
     private boolean discoverReport(AnalyzerRequestDto analyzerRequestDto, DiscoveryHistory history,
             AnalyzerProject project, AnalyzerReport report, List<AnalyzerCertificate> allCertificates,
             List<AnalyzerCertificate> incompleteCertificates) {
+        logger.info("Going to search in project {} and report {}", project.getId(), report.getId());
         List<AnalyzerCertificate> certificates;
         try {
             certificates = analyzerService.listCertificates(analyzerRequestDto, report.getId());
@@ -439,7 +428,7 @@ public class DiscoveryServiceImpl implements DiscoveryService {
         certificateIdAttributeProperties.setVisible(true);
 
         certificateIdAttribute.setProperties(certificateIdAttributeProperties);
-        certificateIdAttribute.setContent(List.of(new StringAttributeContentV2(url)));
+        certificateIdAttribute.setContent(List.of(new StringAttributeContentV2(certId)));
         attributes.add(certificateIdAttribute);
 
         // Source

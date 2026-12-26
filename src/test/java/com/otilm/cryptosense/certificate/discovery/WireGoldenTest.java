@@ -48,8 +48,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Holds the REST JSON exchanged with the platform to goldens recorded from release 1.4.1: a field may be added, but
- * none may be lost or change its value. Runs the shipped configuration on a PostgreSQL database that only the Flyway
- * migrations create, with a stand-in that answers for the Cryptosense Analyzer.
+ * none may be lost or change its value. The one exception is {@code analyzerCertificateId}, which held the URL of the
+ * certificate in 1.4.1 and now holds its ID. Runs the shipped configuration on a PostgreSQL database that only the
+ * Flyway migrations create, with a stand-in that answers for the Cryptosense Analyzer.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.config.location=file:src/main/resources/application.yml")

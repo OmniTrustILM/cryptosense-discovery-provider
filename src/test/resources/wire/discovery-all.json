@@ -104,8 +104,8 @@
         "name" : "analyzerCertificateId",
         "description" : "Certificate ID from where the certificate is discovered",
         "content" : [ {
-          "reference" : "http://localhost/report/5731/certificates/160476",
-          "data" : "http://localhost/report/5731/certificates/160476"
+          "reference" : "160476",
+          "data" : "160476"
         } ],
         "type" : "meta",
         "contentType" : "string",
@@ -234,8 +234,8 @@
         "name" : "analyzerCertificateId",
         "description" : "Certificate ID from where the certificate is discovered",
         "content" : [ {
-          "reference" : "http://localhost/report/5731/certificates/160477",
-          "data" : "http://localhost/report/5731/certificates/160477"
+          "reference" : "160477",
+          "data" : "160477"
         } ],
         "type" : "meta",
         "contentType" : "string",
