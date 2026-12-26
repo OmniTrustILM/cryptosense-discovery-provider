@@ -33,7 +33,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -88,7 +87,7 @@ public class DiscoveryServiceImpl implements DiscoveryService {
                             .findAllByDiscoveryId(history.getId(), page)
                             .stream()
                             .map(Certificate::mapToDto)
-                            .collect(Collectors.toList()));
+                            .toList());
         }
         return dto;
     }
@@ -112,8 +111,7 @@ public class DiscoveryServiceImpl implements DiscoveryService {
         discoveryHistoryService.deleteHistory(discoveryHistory);
     }
 
-    private void discoverCertificateInternal(DiscoveryRequestDto request, DiscoveryHistory history)
-            throws NullPointerException {
+    private void discoverCertificateInternal(DiscoveryRequestDto request, DiscoveryHistory history) {
         logger.info("Discovery initiated for the request with name {}", request.getName());
         String apiUrl = AttributeDefinitionUtils
                 .getSingleItemAttributeContentValue(AttributeServiceImpl.ATTRIBUTE_API_URL, request.getAttributes(),
@@ -292,7 +290,7 @@ public class DiscoveryServiceImpl implements DiscoveryService {
     }
 
     private void parseAndCreateCertificateEntry(AnalyzerCertificate analyzerCertificate, Long discoveryId,
-            AnalyzerProject analyzerProject, AnalyzerReport analyzerReport, String apiUrl) throws NullPointerException {
+            AnalyzerProject analyzerProject, AnalyzerReport analyzerReport, String apiUrl) {
         logger
                 .info("Parsing certificate {} from report {} and project {}", analyzerCertificate.getId(),
                         analyzerReport.getId(), analyzerProject.getId());
@@ -304,9 +302,9 @@ public class DiscoveryServiceImpl implements DiscoveryService {
                 logger.info("API URL is malformed: " + e.getMessage());
             }
 
-            String certificateId = new String(Base64.getDecoder().decode(analyzerCertificate.getId())).split(":")[1];
-            String projectId = new String(Base64.getDecoder().decode(analyzerProject.getId())).split(":")[1];
-            String reportId = new String(Base64.getDecoder().decode(analyzerReport.getId())).split(":")[1];
+            String certificateId = decodeId(analyzerCertificate.getId());
+            String projectId = decodeId(analyzerProject.getId());
+            String reportId = decodeId(analyzerReport.getId());
 
             String analyzerUrl = "unrecognized";
             if (url != null) {
@@ -334,6 +332,14 @@ public class DiscoveryServiceImpl implements DiscoveryService {
 
             certificateRepository.save(cert);
         }
+    }
+
+    /**
+     * Returns the part after the type in an Analyzer ID such as "Project:12", or the whole ID when it has no type.
+     */
+    static String decodeId(String encodedId) {
+        String id = new String(Base64.getDecoder().decode(encodedId));
+        return id.substring(id.indexOf(':') + 1);
     }
 
     private List<MetadataAttributeV2> getCertificateMeta(String url, String projectName, String projectId,

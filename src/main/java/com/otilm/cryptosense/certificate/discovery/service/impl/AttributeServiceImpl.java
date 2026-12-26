@@ -131,7 +131,9 @@ public class AttributeServiceImpl implements AttributeService {
         credentialKind.setProperties(credentialKindProperties);
 
         Set<AttributeCallbackMapping> mappings = new HashSet<>();
-        mappings.add(new AttributeCallbackMapping("credentialKind", AttributeValueTarget.PATH_VARIABLE, "ApiKey"));
+        mappings
+                .add(new AttributeCallbackMapping(ATTRIBUTE_CREDENTIAL_KIND, AttributeValueTarget.PATH_VARIABLE,
+                        "ApiKey"));
 
         AttributeCallback listCredentialCallback = new AttributeCallback();
         listCredentialCallback.setCallbackContext("core/getCredentials");
@@ -160,10 +162,10 @@ public class AttributeServiceImpl implements AttributeService {
         projectsList.setContent(List.of());
 
         Set<AttributeCallbackMapping> mappings = new HashSet<>();
-        mappings.add(new AttributeCallbackMapping("apiUrl", "apiUrl", AttributeValueTarget.BODY));
+        mappings.add(new AttributeCallbackMapping(ATTRIBUTE_API_URL, ATTRIBUTE_API_URL, AttributeValueTarget.BODY));
         mappings
                 .add(new AttributeCallbackMapping(ATTRIBUTE_CREDENTIAL, AttributeType.DATA,
-                        AttributeContentType.CREDENTIAL, "credentialKind",
+                        AttributeContentType.CREDENTIAL, ATTRIBUTE_CREDENTIAL_KIND,
                         Collections.singleton(AttributeValueTarget.BODY)));
 
         AttributeCallback listProjectsCallback = new AttributeCallback();
@@ -193,10 +195,10 @@ public class AttributeServiceImpl implements AttributeService {
         reportsList.setContent(List.of());
 
         Set<AttributeCallbackMapping> mappings = new HashSet<>();
-        mappings.add(new AttributeCallbackMapping("apiUrl", "apiUrl", AttributeValueTarget.BODY));
+        mappings.add(new AttributeCallbackMapping(ATTRIBUTE_API_URL, ATTRIBUTE_API_URL, AttributeValueTarget.BODY));
         mappings
                 .add(new AttributeCallbackMapping(ATTRIBUTE_CREDENTIAL, AttributeType.DATA,
-                        AttributeContentType.CREDENTIAL, "credentialKind",
+                        AttributeContentType.CREDENTIAL, ATTRIBUTE_CREDENTIAL_KIND,
                         Collections.singleton(AttributeValueTarget.BODY)));
         mappings.add(new AttributeCallbackMapping("project.data.id", "projectId", AttributeValueTarget.PATH_VARIABLE));
 
