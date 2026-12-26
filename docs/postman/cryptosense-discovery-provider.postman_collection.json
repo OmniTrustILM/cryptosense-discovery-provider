@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "Cryptosense Discovery Provider",
+    "description": "Try the API of a locally running connector. See README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Connector",
+      "item": [
+        {
+          "name": "Get the functions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('serves the kind Cryptosense', () => pm.expect(pm.response.json()[0].kinds).to.eql(['Cryptosense']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{connectorUrl}}/v1"
+          },
+          "response": []
+        },
+        {
+          "name": "Get the health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('connector is ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{connectorUrl}}/v1/health"
+          },
+          "response": []
+        },
+        {
+          "name": "Get the attributes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('URL, credential, project and report', () => pm.expect(pm.response.json().map(a => a.name)).to.eql(['apiUrl', 'credentialKind', 'apiKey', 'project', 'report']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/Cryptosense/attributes"
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse a URL that is not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('names the setting', () => pm.expect(pm.response.json()[0]).to.include('ANALYZER_ALLOWED_URLS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/listAvailableProjects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiUrl\": \"https://not-allowed.example.com/api/v2\",\n  \"credentialKind\": {\n    \"uuid\": \"57fd083e-92c5-411c-964c-5b4e7fe35205\",\n    \"name\": \"analyzer\",\n    \"kind\": \"ApiKey\",\n    \"attributes\": [\n      {\n        \"version\": 2,\n        \"uuid\": \"aac5c2d5-5dc3-4ddb-9dfa-3d76b99135f8\",\n        \"name\": \"apiKey\",\n        \"type\": \"data\",\n        \"contentType\": \"secret\",\n        \"content\": [\n          {\n            \"data\": {\n              \"secret\": \"{{apiKey}}\"\n            }\n          }\n        ],\n        \"properties\": {\n          \"label\": \"API Key\",\n          \"visible\": true,\n          \"required\": true,\n          \"readOnly\": false,\n          \"list\": false,\n          \"multiSelect\": false\n        }\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Projects and reports",
+      "item": [
+        {
+          "name": "List the projects",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const projects = pm.response.json().map(p => p.data).filter(p => p.id !== 'ALL');",
+                  "pm.test('there is a project', () => pm.expect(projects).to.not.be.empty);",
+                  "pm.environment.set('project', JSON.stringify(projects[0]));",
+                  "pm.environment.set('projectId', projects[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/listAvailableProjects",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiUrl\": \"{{analyzerUrl}}\",\n  \"credentialKind\": {\n    \"uuid\": \"57fd083e-92c5-411c-964c-5b4e7fe35205\",\n    \"name\": \"analyzer\",\n    \"kind\": \"ApiKey\",\n    \"attributes\": [\n      {\n        \"version\": 2,\n        \"uuid\": \"aac5c2d5-5dc3-4ddb-9dfa-3d76b99135f8\",\n        \"name\": \"apiKey\",\n        \"type\": \"data\",\n        \"contentType\": \"secret\",\n        \"content\": [\n          {\n            \"data\": {\n              \"secret\": \"{{apiKey}}\"\n            }\n          }\n        ],\n        \"properties\": {\n          \"label\": \"API Key\",\n          \"visible\": true,\n          \"required\": true,\n          \"readOnly\": false,\n          \"list\": false,\n          \"multiSelect\": false\n        }\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List the reports of the first project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const reports = pm.response.json().map(r => r.data).filter(r => r.id !== 'ALL');",
+                  "pm.test('there is a report', () => pm.expect(reports).to.not.be.empty);",
+                  "pm.environment.set('report', JSON.stringify(reports[0]));",
+                  "pm.environment.set('reportId', reports[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/listAvailableReports/{{projectId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiUrl\": \"{{analyzerUrl}}\",\n  \"credentialKind\": {\n    \"uuid\": \"57fd083e-92c5-411c-964c-5b4e7fe35205\",\n    \"name\": \"analyzer\",\n    \"kind\": \"ApiKey\",\n    \"attributes\": [\n      {\n        \"version\": 2,\n        \"uuid\": \"aac5c2d5-5dc3-4ddb-9dfa-3d76b99135f8\",\n        \"name\": \"apiKey\",\n        \"type\": \"data\",\n        \"contentType\": \"secret\",\n        \"content\": [\n          {\n            \"data\": {\n              \"secret\": \"{{apiKey}}\"\n            }\n          }\n        ],\n        \"properties\": {\n          \"label\": \"API Key\",\n          \"visible\": true,\n          \"required\": true,\n          \"readOnly\": false,\n          \"list\": false,\n          \"multiSelect\": false\n        }\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List the certificates of the first report",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('certificates have a subject', () => pm.response.json().forEach(c => pm.expect(c.data.subject).to.be.a('string')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/listCertificates/{{reportId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apiUrl\": \"{{analyzerUrl}}\",\n  \"credentialKind\": {\n    \"uuid\": \"57fd083e-92c5-411c-964c-5b4e7fe35205\",\n    \"name\": \"analyzer\",\n    \"kind\": \"ApiKey\",\n    \"attributes\": [\n      {\n        \"version\": 2,\n        \"uuid\": \"aac5c2d5-5dc3-4ddb-9dfa-3d76b99135f8\",\n        \"name\": \"apiKey\",\n        \"type\": \"data\",\n        \"contentType\": \"secret\",\n        \"content\": [\n          {\n            \"data\": {\n              \"secret\": \"{{apiKey}}\"\n            }\n          }\n        ],\n        \"properties\": {\n          \"label\": \"API Key\",\n          \"visible\": true,\n          \"required\": true,\n          \"readOnly\": false,\n          \"list\": false,\n          \"multiSelect\": false\n        }\n      }\n    ]\n  }\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Discovery",
+      "item": [
+        {
+          "name": "Start a discovery",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('discoveryName', 'postman-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is in progress', () => pm.expect(pm.response.json().status).to.eql('inProgress'));",
+                  "pm.environment.set('discovery', pm.response.json().uuid);",
+                  "pm.environment.set('attempt', 0);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/discover",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{discoveryName}}\",\n  \"kind\": \"Cryptosense\",\n  \"attributes\": [\n    {\n      \"version\": \"v2\",\n      \"uuid\": \"1b6c48ad-c1c7-4c82-91ef-3e61bc9f52ac\",\n      \"name\": \"apiUrl\",\n      \"contentType\": \"string\",\n      \"content\": [\n        {\n          \"data\": \"{{analyzerUrl}}\"\n        }\n      ]\n    },\n    {\n      \"version\": \"v2\",\n      \"uuid\": \"9379ca2c-aa51-42c8-8afd-2e2d16c99c56\",\n      \"name\": \"credentialKind\",\n      \"contentType\": \"string\",\n      \"content\": [\n        {\n          \"data\": \"ApiKey\"\n        }\n      ]\n    },\n    {\n      \"version\": \"v2\",\n      \"uuid\": \"9379ca2c-aa51-42c8-8afd-2a2d16c99c57\",\n      \"name\": \"apiKey\",\n      \"contentType\": \"credential\",\n      \"content\": [\n        {\n          \"reference\": \"analyzer\",\n          \"data\": {\n            \"uuid\": \"57fd083e-92c5-411c-964c-5b4e7fe35205\",\n            \"name\": \"analyzer\",\n            \"kind\": \"ApiKey\",\n            \"attributes\": [\n              {\n                \"version\": 2,\n                \"uuid\": \"aac5c2d5-5dc3-4ddb-9dfa-3d76b99135f8\",\n                \"name\": \"apiKey\",\n                \"type\": \"data\",\n                \"contentType\": \"secret\",\n                \"content\": [\n                  {\n                    \"data\": {\n                      \"secret\": \"{{apiKey}}\"\n                    }\n                  }\n                ],\n                \"properties\": {\n                  \"label\": \"API Key\",\n                  \"visible\": true,\n                  \"required\": true,\n                  \"readOnly\": false,\n                  \"list\": false,\n                  \"multiSelect\": false\n                }\n              }\n            ]\n          }\n        }\n      ]\n    },\n    {\n      \"version\": \"v2\",\n      \"uuid\": \"131f64b8-52e4-4cb8-b7de-63ca61c35209\",\n      \"name\": \"project\",\n      \"contentType\": \"object\",\n      \"content\": [\n        {\n          \"reference\": \"project\",\n          \"data\": {{project}}\n        }\n      ]\n    },\n    {\n      \"version\": \"v2\",\n      \"uuid\": \"131f64b8-52e4-4db8-b7de-63ca61c35209\",\n      \"name\": \"report\",\n      \"contentType\": \"object\",\n      \"content\": [\n        {\n          \"reference\": \"report\",\n          \"data\": {{report}}\n        }\n      ]\n    }\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get the result",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(() => {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const discovery = pm.response.json();",
+                  "const attempt = Number(pm.environment.get('attempt')) + 1;",
+                  "pm.environment.set('attempt', attempt);",
+                  "if (discovery.status === 'inProgress' && attempt < 60) {",
+                  "    // Ask again until the connector has read the report.",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "} else {",
+                  "    pm.test('is completed', () => pm.expect(discovery.status).to.eql('completed'));",
+                  "    pm.test('returns the certificates', () => pm.expect(discovery.certificateData.length).to.eql(Math.min(discovery.totalCertificatesDiscovered, 10)));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/discover/{{discovery}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{discoveryName}}\",\n  \"kind\": \"Cryptosense\",\n  \"pageNumber\": 1,\n  \"itemsPerPage\": 10\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Clean up",
+      "item": [
+        {
+          "name": "Delete the discovery",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/discover/{{discovery}}"
+          },
+          "response": []
+        },
+        {
+          "name": "The discovery is gone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{connectorUrl}}/v1/discoveryProvider/discover/{{discovery}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{discoveryName}}\",\n  \"kind\": \"Cryptosense\",\n  \"pageNumber\": 1,\n  \"itemsPerPage\": 10\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

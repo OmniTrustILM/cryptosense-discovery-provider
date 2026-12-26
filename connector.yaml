@@ -1,0 +1,124 @@
+apiVersion: catalog.otilm.com/v1
+kind: Connector
+metadata:
+  id: cryptosense-discovery-provider
+  name: Cryptosense Discovery Provider
+  description: Discovers the certificates that Cryptosense Analyzer found in applications, networks, file systems, containers and hardware security modules, and imports them into the certificate inventory.
+  vendor: OmniTrust
+  license: Apache-2.0
+  owner: { team: OmniTrustILM/connectors }
+  support: official
+  keywords: [discovery, certificate, cryptosense, analyzer, inventory]
+  lifecycle: active
+  repository: https://github.com/OmniTrustILM/cryptosense-discovery-provider
+spec:
+  capabilities:
+    v1:
+      functionGroups:
+        - code: discoveryProvider
+          kinds:
+            - Cryptosense
+  compatibility:
+    platform: "^2.21.0"
+    operator: "^1.1.0"
+    architectures: [amd64, arm64]
+  registration:
+    defaultName: Cryptosense-Discovery-Provider
+    authTypes: [none]
+  requirements:
+    database: true
+    egress: HTTPS to the API of Cryptosense Analyzer, by default analyzer.cryptosense.com on port 443, without a proxy.
+  operations:
+    multipleReplicas: true
+    rollout: rolling
+    upgrade: guided
+  sizing:
+    basis: estimated
+    replicas: { minimum: 1, highAvailability: 2 }
+    containers:
+      - name: connector
+        requests: { cpu: 100m, memory: 550M }
+    database: { initial: 16Mi }
+    scalesWith: Number of certificates in a report of the Analyzer
+    notes: "The database keeps the discovered certificates until their discovery is deleted."
+  docs: { path: docs/site }
+  deployment:
+    kubernetes:
+      image: hub.omnitrustregistry.com/ilm-private/cryptosense-discovery-provider
+      chart:
+        name: cryptosense-discovery-provider
+        path: deploy/charts/cryptosense-discovery-provider
+      operator:
+        manifest: deploy/operator/cryptosense-discovery-provider.connector.yaml
+      port: 8080
+      parameters:
+        - name: JDBC_URL
+          title: Database JDBC URL
+          description: JDBC URL of the PostgreSQL database, for example jdbc:postgresql://postgres:5432/cryptosense?characterEncoding=UTF-8. The chart builds it from its database values.
+          type: string
+          required: true
+          secret: false
+          advanced: false
+          bind: { env: JDBC_URL }
+        - name: JDBC_USERNAME
+          title: Database user
+          description: Database user. The chart creates the Secret from its database values.
+          type: string
+          required: true
+          secret: true
+          advanced: false
+          bind: { secretRef: { name: cryptosense-discovery-provider-secret, key: username } }
+        - name: JDBC_PASSWORD
+          title: Database password
+          description: Database password. The chart creates the Secret from its database values.
+          type: string
+          required: true
+          secret: true
+          advanced: false
+          bind: { secretRef: { name: cryptosense-discovery-provider-secret, key: password } }
+        - name: ANALYZER_ALLOWED_URLS
+          title: Allowed Analyzer URLs
+          description: Comma-separated Analyzer API URLs that the connector may call. Each URL must match exactly the URL entered in the discovery. Set it for a self-hosted Analyzer.
+          type: string
+          default: https://analyzer.cryptosense.com/api/v2
+          required: false
+          secret: false
+          advanced: false
+          bind: { env: ANALYZER_ALLOWED_URLS }
+        - name: LOGGING_LEVEL_COM_OTILM
+          title: Log level
+          description: Verbosity of the connector's own log lines.
+          type: enum
+          default: INFO
+          allowedValues: [TRACE, DEBUG, INFO, WARN, ERROR]
+          required: false
+          secret: false
+          advanced: false
+          bind: { env: LOGGING_LEVEL_COM_OTILM }
+        - name: DB_SCHEMA
+          title: Database schema
+          description: Database schema the connector creates, migrates and uses.
+          type: string
+          default: cryptosense
+          required: false
+          secret: false
+          advanced: true
+          bind: { env: DB_SCHEMA }
+        - name: PORT
+          title: Listen port
+          description: Port the connector listens on. Keep it equal to the Service port.
+          type: integer
+          default: 8080
+          required: false
+          secret: false
+          advanced: true
+          bind: { env: PORT }
+        - name: JAVA_OPTS
+          title: Java options
+          description: Options passed to the Java virtual machine, for example -Xmx512m.
+          type: string
+          default: ""
+          required: false
+          secret: false
+          advanced: true
+          bind: { env: JAVA_OPTS }
