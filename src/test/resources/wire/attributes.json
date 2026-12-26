@@ -1,0 +1,143 @@
+{
+  "status" : 200,
+  "body" : [ {
+    "version" : 2,
+    "uuid" : "1b6c48ad-c1c7-4c82-91ef-3e61bc9f52ac",
+    "name" : "apiUrl",
+    "description" : "Cryptosense Analyzer URL to access the API",
+    "content" : [ {
+      "reference" : "https://analyzer.cryptosense.com/api/v2",
+      "data" : "https://analyzer.cryptosense.com/api/v2"
+    } ],
+    "type" : "data",
+    "contentType" : "string",
+    "properties" : {
+      "label" : "Analyzer API URL",
+      "visible" : true,
+      "group" : null,
+      "required" : true,
+      "readOnly" : false,
+      "list" : false,
+      "multiSelect" : false
+    },
+    "constraints" : [ {
+      "description" : "Cryptosense Analyzer URL",
+      "errorMessage" : "Enter the valid URL",
+      "type" : "regExp",
+      "data" : "^(http:\\/\\/www\\.|https:\\/\\/www\\.|http:\\/\\/|https:\\/\\/)?[a-z0-9]+([\\-\\.]{1}[a-z0-9]+)*\\.[a-z]{2,5}(:[0-9]{1,5})?(\\/.*)?$"
+    } ]
+  }, {
+    "version" : 2,
+    "uuid" : "9379ca2c-aa51-42c8-8afd-2e2d16c99c56",
+    "name" : "credentialKind",
+    "description" : "API Key to authorize communication with the Analyzer",
+    "content" : [ {
+      "reference" : "ApiKey",
+      "data" : "ApiKey"
+    } ],
+    "type" : "data",
+    "contentType" : "string",
+    "properties" : {
+      "label" : "Credential Kind",
+      "visible" : false,
+      "group" : null,
+      "required" : false,
+      "readOnly" : false,
+      "list" : false,
+      "multiSelect" : false
+    }
+  }, {
+    "version" : 2,
+    "uuid" : "9379ca2c-aa51-42c8-8afd-2a2d16c99c57",
+    "name" : "apiKey",
+    "description" : "Credential for the communication",
+    "type" : "data",
+    "contentType" : "credential",
+    "properties" : {
+      "label" : "API Key",
+      "visible" : true,
+      "group" : null,
+      "required" : true,
+      "readOnly" : false,
+      "list" : true,
+      "multiSelect" : false
+    },
+    "attributeCallback" : {
+      "callbackContext" : "core/getCredentials",
+      "callbackMethod" : "GET",
+      "mappings" : [ {
+        "to" : "credentialKind",
+        "targets" : [ "pathVariable" ],
+        "value" : "ApiKey"
+      } ]
+    }
+  }, {
+    "version" : 2,
+    "uuid" : "131f64b8-52e4-4cb8-b7de-63ca61c35209",
+    "name" : "project",
+    "description" : "List of available projects",
+    "content" : [ ],
+    "type" : "data",
+    "contentType" : "object",
+    "properties" : {
+      "label" : "Project",
+      "visible" : true,
+      "group" : null,
+      "required" : true,
+      "readOnly" : false,
+      "list" : true,
+      "multiSelect" : false
+    },
+    "attributeCallback" : {
+      "callbackContext" : "/v1/discoveryProvider/listAvailableProjects",
+      "callbackMethod" : "POST",
+      "mappings" : [ {
+        "from" : "apiUrl",
+        "to" : "apiUrl",
+        "targets" : [ "body" ]
+      }, {
+        "from" : "apiKey",
+        "attributeType" : "data",
+        "attributeContentType" : "credential",
+        "to" : "credentialKind",
+        "targets" : [ "body" ]
+      } ]
+    }
+  }, {
+    "version" : 2,
+    "uuid" : "131f64b8-52e4-4db8-b7de-63ca61c35209",
+    "name" : "report",
+    "description" : "List of available reports",
+    "content" : [ ],
+    "type" : "data",
+    "contentType" : "object",
+    "properties" : {
+      "label" : "Report",
+      "visible" : true,
+      "group" : null,
+      "required" : true,
+      "readOnly" : false,
+      "list" : true,
+      "multiSelect" : false
+    },
+    "attributeCallback" : {
+      "callbackContext" : "/v1/discoveryProvider/listAvailableReports/{projectId}",
+      "callbackMethod" : "POST",
+      "mappings" : [ {
+        "from" : "project.data.id",
+        "to" : "projectId",
+        "targets" : [ "pathVariable" ]
+      }, {
+        "from" : "apiUrl",
+        "to" : "apiUrl",
+        "targets" : [ "body" ]
+      }, {
+        "from" : "apiKey",
+        "attributeType" : "data",
+        "attributeContentType" : "credential",
+        "to" : "credentialKind",
+        "targets" : [ "body" ]
+      } ]
+    }
+  } ]
+}

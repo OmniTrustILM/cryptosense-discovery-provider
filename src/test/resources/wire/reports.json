@@ -1,0 +1,25 @@
+{
+  "status" : 200,
+  "body" : [ {
+    "reference" : "Report 1",
+    "data" : {
+      "id" : "UmVwb3J0OjU3MzE=",
+      "name" : "Report 1",
+      "__typename" : "ReportDone"
+    }
+  }, {
+    "reference" : "Report 2",
+    "data" : {
+      "id" : "UmVwb3J0OjU3MzI=",
+      "name" : "Report 2",
+      "__typename" : "ReportDone"
+    }
+  }, {
+    "reference" : "ALL",
+    "data" : {
+      "id" : "ALL",
+      "name" : "ALL",
+      "__typename" : "ALL"
+    }
+  } ]
+}

@@ -1,0 +1,29 @@
+{
+  "status" : 200,
+  "body" : {
+    "uuid" : "generated",
+    "name" : "wire-one",
+    "status" : "failed",
+    "totalCertificatesDiscovered" : 0,
+    "certificateData" : [ ],
+    "meta" : [ {
+      "version" : 2,
+      "uuid" : "4dcdd7fc-60ed-11ed-9b6a-0242ac120002",
+      "name" : "reason",
+      "description" : "Reason for failure",
+      "content" : [ {
+        "reference" : "500 Internal Server Error from POST http://localhost/api/v2",
+        "data" : "500 Internal Server Error from POST http://localhost/api/v2"
+      } ],
+      "type" : "meta",
+      "contentType" : "string",
+      "properties" : {
+        "label" : "Reason",
+        "visible" : true,
+        "group" : null,
+        "global" : false,
+        "overwrite" : false
+      }
+    } ]
+  }
+}

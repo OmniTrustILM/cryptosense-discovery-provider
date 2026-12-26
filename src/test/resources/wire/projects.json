@@ -1,0 +1,25 @@
+{
+  "status" : 200,
+  "body" : [ {
+    "reference" : "Java Demo",
+    "data" : {
+      "id" : "UHJvamVjdDo4MDc=",
+      "name" : "Java Demo",
+      "api" : "JAVA"
+    }
+  }, {
+    "reference" : "PKCS #11 Demo",
+    "data" : {
+      "id" : "UHJvamVjdDo4MDg=",
+      "name" : "PKCS #11 Demo",
+      "api" : "PKCS11_FUZZING"
+    }
+  }, {
+    "reference" : "ALL",
+    "data" : {
+      "id" : "ALL",
+      "name" : "ALL",
+      "api" : "ALL"
+    }
+  } ]
+}

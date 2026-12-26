@@ -1,0 +1,6 @@
+{
+  "status" : 404,
+  "body" : {
+    "message" : "Object of type 'DiscoveryHistoryServiceImpl' identified by 00000000-0000-0000-0000-000000000000 is not found."
+  }
+}

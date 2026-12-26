@@ -1,0 +1,24 @@
+{
+  "data": {
+    "node": {
+      "reports": {
+        "edges": [
+          {
+            "node": {
+              "id": "UmVwb3J0OjU3MzE=",
+              "name": "Report 1",
+              "__typename": "ReportDone"
+            }
+          },
+          {
+            "node": {
+              "id": "UmVwb3J0OjU3MzI=",
+              "name": "Report 2",
+              "__typename": "ReportDone"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

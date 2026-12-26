@@ -9,3 +9,6 @@ spring:
     driver-class-name: 'org.hsqldb.jdbc.JDBCDriver'
   flyway:
     enabled: false
+
+analyzer:
+  allowed-urls: https://analyzer.cryptosense.com/api/v2

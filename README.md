@@ -1,13 +1,13 @@
-# CZERTAINLY Cryptosense Discovery Provider
+# Cryptosense Discovery Provider
 
-> This repository is part of the commercial open-source project CZERTAINLY.
-> You can find more information about the project at [CZERTAINLY](https://github.com/CZERTAINLY/CZERTAINLY) repository, including the contribution guide.
+> This repository is part of the commercial open-source project ILM.
+> You can find more information about the project at the [ILM](https://github.com/OmniTrustILM/ilm) repository, including the contribution guide.
 
 ## Cryptosense
 
 With the `Cryptosense` `Discovery Provider` you can easily start searching for certificates not only in network, but also in applications, filesystems, containers, or hardware security modules!
 
-CZERTAINLY and `Cryptosense` provides together a comprehensive solution to manage not only certificates, but also cryptographic keys and protect yourself from related vulnerabilities.
+ILM and `Cryptosense` provide together a comprehensive solution to manage not only certificates, but also cryptographic keys and protect yourself from related vulnerabilities.
 
 `Cryptosense` `Discovery Provider` can discover certificates from:
 - Network
@@ -26,17 +26,17 @@ The `Connector` provides options to search for certificates in various projects 
 
 Once certificates are discovered they are parsed and stored within the certificate inventory managed by the `Core`.
 
-To know more about `Core`, refer to [CZERTAINLY Core](https://github.com/CZERTAINLY/CZERTAINLY-Core).
+To know more about `Core`, refer to [Core](https://github.com/OmniTrustILM/core).
 
 ## Interfaces
 
-`Cryptosense` `Discovery Provider` implements the `Discovery Provider` Interface from the CZERTAINLY Interfaces. To learn more about the interfaces and end points, refer to the [CZERTAINLY Interfaces](https://github.com/CZERTAINLY/CZERTAINLY-Interfaces).
+`Cryptosense` `Discovery Provider` implements the `Discovery Provider` Interface from the ILM Interfaces. To learn more about the interfaces and end points, refer to the [Interfaces](https://github.com/OmniTrustILM/interfaces).
 
-For more information regarding the `Discovery`, please refer to the [CZERTAINLY documentation](https://docs.czertainly.com).
+For more information regarding the `Discovery`, please refer to the [documentation](https://docs.otilm.com).
 
 ## Docker container
 
-`Cryptosense` `Discovery Provider` is provided as a Docker container. Use the `docker.io/czertainly/czertainly-cryptosense-discovery-provider:tagname` to pull the required image from the repository. It can be configured using the following environment variables:
+`Cryptosense` `Discovery Provider` is provided as a Docker container. Use the `hub.omnitrustregistry.com/ilm-private/cryptosense-discovery-provider:tagname` to pull the required image from the repository. It can be configured using the following environment variables:
 
 | Variable        | Description                                              | Required                                           | Default value |
 |-----------------|----------------------------------------------------------|----------------------------------------------------|---------------|
@@ -46,3 +46,4 @@ For more information regarding the `Discovery`, please refer to the [CZERTAINLY 
 | `DB_SCHEMA`     | Database schema to use                                   | ![](https://img.shields.io/badge/-NO-red.svg)      | `cryptosense` |
 | `PORT`          | Port where the service is exposed                        | ![](https://img.shields.io/badge/-NO-red.svg)      | `8080`        |
 | `JAVA_OPTS`     | Customize Java system properties for running application | ![](https://img.shields.io/badge/-NO-red.svg)      | `N/A`         |
+| `ANALYZER_ALLOWED_URLS` | Comma-separated Analyzer API URLs that the connector may call. Each URL must match exactly | ![](https://img.shields.io/badge/-NO-red.svg) | `https://analyzer.cryptosense.com/api/v2` |

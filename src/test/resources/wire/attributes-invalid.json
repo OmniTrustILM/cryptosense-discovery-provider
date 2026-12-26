@@ -1,0 +1,4 @@
+{
+  "status" : 422,
+  "body" : [ "Required attribute Analyzer API URL not found.", "Required attribute API Key not found.", "Required attribute Project not found.", "Required attribute Report not found." ]
+}
