@@ -9,6 +9,11 @@ import java.util.List;
 
 public interface AnalyzerService {
 
+    /**
+     * Refuses an Analyzer URL that the connector is not configured to call.
+     */
+    void checkApiUrl(String apiUrl);
+
     List<AnalyzerProject> getAvailableProjects(AnalyzerRequestDto request);
 
     List<AnalyzerReport> getAvailableReports(AnalyzerRequestDto request, String projectId);

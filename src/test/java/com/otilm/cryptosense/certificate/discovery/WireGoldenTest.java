@@ -20,7 +20,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -35,6 +34,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.anyUrl;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
@@ -81,15 +82,12 @@ class WireGoldenTest {
     private CertificateRepository certificateRepository;
 
     @DynamicPropertySource
-    static void database(DynamicPropertyRegistry registry) {
+    static void databaseAndAnalyzer(DynamicPropertyRegistry registry) {
+        ANALYZER.start();
+        registry.add("ANALYZER_ALLOWED_URLS", () -> "https://analyzer.example.com/api/v2, " + analyzerUrl() + ",");
         registry.add("JDBC_URL", POSTGRES::getJdbcUrl);
         registry.add("JDBC_USERNAME", POSTGRES::getUsername);
         registry.add("JDBC_PASSWORD", POSTGRES::getPassword);
-    }
-
-    @BeforeAll
-    static void startAnalyzer() {
-        ANALYZER.start();
     }
 
     @AfterAll
@@ -152,6 +150,29 @@ class WireGoldenTest {
             assertEquals(200, response.statusCode());
             assertEquals("[]", response.body());
         }
+    }
+
+    /** The API key must not leave for an address that the operator did not allow. */
+    @Test
+    void refusesAnAnalyzerUrlThatIsNotAllowed() throws Exception {
+        String refused = analyzerUrl() + "/other";
+        String callback = "{\"apiUrl\":\"%s\",\"credentialKind\":%s}".formatted(refused, credential());
+        String discovery = "{\"name\":\"wire-refused\",\"kind\":\"Cryptosense\",\"attributes\":%s}";
+        long discoveries = historyRepository.count();
+
+        for (HttpResponse<String> response : List
+                .of(send("/v1/discoveryProvider/listAvailableProjects", callback),
+                        send("/v1/discoveryProvider/listAvailableReports/x", callback),
+                        send("/v1/discoveryProvider/listCertificates/x", callback),
+                        send("/v1/discoveryProvider/discover",
+                                discovery.formatted(discoveryAttributes(refused, ALL, ALL))),
+                        send("/v1/discoveryProvider/discover", discovery.formatted(discoveryAttributes("", ALL, ALL))),
+                        send("/v1/discoveryProvider/discover", discovery.formatted("[]")))) {
+            assertEquals(422, response.statusCode());
+            assertEquals("[\"The Analyzer URL is not allowed. Add it to ANALYZER_ALLOWED_URLS.\"]", response.body());
+        }
+        assertEquals(discoveries, historyRepository.count());
+        ANALYZER.verify(0, anyRequestedFor(anyUrl()));
     }
 
     @Test

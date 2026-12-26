@@ -2,12 +2,16 @@ package com.otilm.cryptosense.certificate.discovery.api;
 
 import com.otilm.api.exception.NotFoundException;
 import com.otilm.api.interfaces.connector.DiscoveryController;
+import com.otilm.api.model.common.attribute.v2.content.StringAttributeContentV2;
 import com.otilm.api.model.connector.discovery.DiscoveryDataRequestDto;
 import com.otilm.api.model.connector.discovery.DiscoveryProviderDto;
 import com.otilm.api.model.connector.discovery.DiscoveryRequestDto;
+import com.otilm.core.util.AttributeDefinitionUtils;
 import com.otilm.cryptosense.certificate.discovery.dao.DiscoveryHistory;
+import com.otilm.cryptosense.certificate.discovery.service.AnalyzerService;
 import com.otilm.cryptosense.certificate.discovery.service.DiscoveryHistoryService;
 import com.otilm.cryptosense.certificate.discovery.service.DiscoveryService;
+import com.otilm.cryptosense.certificate.discovery.service.impl.AttributeServiceImpl;
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +37,12 @@ public class DiscoveryControllerImpl implements DiscoveryController {
         this.discoveryHistoryService = discoveryHistoryService;
     }
 
+    @Autowired
+    public void setAnalyzerService(AnalyzerService analyzerService) {
+        this.analyzerService = analyzerService;
+    }
+
+    private AnalyzerService analyzerService;
     private DiscoveryService discoveryService;
     private DiscoveryHistoryService discoveryHistoryService;
 
@@ -40,6 +50,10 @@ public class DiscoveryControllerImpl implements DiscoveryController {
     public DiscoveryProviderDto discoverCertificate(@RequestBody DiscoveryRequestDto request)
             throws IOException, NotFoundException {
         logger.info("Initiating certificate discovery for the given inputs");
+        StringAttributeContentV2 apiUrl = AttributeDefinitionUtils
+                .getSingleItemAttributeContentValue(AttributeServiceImpl.ATTRIBUTE_API_URL, request.getAttributes(),
+                        StringAttributeContentV2.class);
+        analyzerService.checkApiUrl(apiUrl == null ? null : apiUrl.getData());
         DiscoveryHistory history;
         history = discoveryHistoryService.addHistory(request);
         discoveryService.discoverCertificate(request, history);

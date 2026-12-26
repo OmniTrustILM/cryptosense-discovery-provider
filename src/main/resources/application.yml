@@ -25,3 +25,6 @@ management:
     health:
       probes:
         enabled: true
+
+analyzer:
+  allowed-urls: ${ANALYZER_ALLOWED_URLS:https://analyzer.cryptosense.com/api/v2}

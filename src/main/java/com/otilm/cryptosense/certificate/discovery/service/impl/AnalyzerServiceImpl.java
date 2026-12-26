@@ -17,8 +17,10 @@ import com.otilm.cryptosense.certificate.discovery.util.GraphqlSchemaReaderUtil;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -31,6 +33,17 @@ public class AnalyzerServiceImpl implements AnalyzerService {
     // Value for maximum response byte size for webclient. The value is set to 100 MB to handle the response even if
     // Cryptosense sends a larger volume than expected
     private static final Integer MAX_BYTE_COUNT = 100 * 1024 * 1024;
+
+    private final Set<String> allowedUrls;
+
+    public AnalyzerServiceImpl(@Value("${analyzer.allowed-urls}") Set<String> allowedUrls) {
+        this.allowedUrls = allowedUrls;
+    }
+
+    @Override
+    public void checkApiUrl(String apiUrl) {
+        allowedApiUrl(apiUrl);
+    }
 
     @Override
     public List<AnalyzerProject> getAvailableProjects(AnalyzerRequestDto request) {
@@ -53,7 +66,7 @@ public class AnalyzerServiceImpl implements AnalyzerService {
         String apiKey = getApiKey(request.getCredentialKind());
         AnalyzerDto response = webClient
                 .post()
-                .uri(request.getApiUrl())
+                .uri(allowedApiUrl(request.getApiUrl()))
                 .header("API-KEY", apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(graphQLRequestBody)
@@ -97,7 +110,7 @@ public class AnalyzerServiceImpl implements AnalyzerService {
 
             AnalyzerDto response = webClient
                     .post()
-                    .uri(request.getApiUrl())
+                    .uri(allowedApiUrl(request.getApiUrl()))
                     .header("API-KEY", apiKey)
                     .contentType(MediaType.APPLICATION_JSON)
                     .bodyValue(graphQLRequestBody)
@@ -137,7 +150,7 @@ public class AnalyzerServiceImpl implements AnalyzerService {
 
         AnalyzerDto response = webClient
                 .post()
-                .uri(request.getApiUrl())
+                .uri(allowedApiUrl(request.getApiUrl()))
                 .header("API-KEY", apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(graphQLRequestBody)
@@ -158,6 +171,15 @@ public class AnalyzerServiceImpl implements AnalyzerService {
         }
 
         return listOfCertificates;
+    }
+
+    private String allowedApiUrl(String apiUrl) {
+        if (apiUrl != null && !apiUrl.isBlank() && allowedUrls.contains(apiUrl)) {
+            return apiUrl;
+        }
+        logger.warn("Refused an Analyzer URL that is not in ANALYZER_ALLOWED_URLS");
+        throw new ValidationException(
+                ValidationError.create("The Analyzer URL is not allowed. Add it to ANALYZER_ALLOWED_URLS."));
     }
 
     private String getApiKey(CredentialAttributeContentData credentialKind) {

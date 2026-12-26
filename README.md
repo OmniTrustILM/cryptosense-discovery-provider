@@ -46,3 +46,4 @@ For more information regarding the `Discovery`, please refer to the [documentati
 | `DB_SCHEMA`     | Database schema to use                                   | ![](https://img.shields.io/badge/-NO-red.svg)      | `cryptosense` |
 | `PORT`          | Port where the service is exposed                        | ![](https://img.shields.io/badge/-NO-red.svg)      | `8080`        |
 | `JAVA_OPTS`     | Customize Java system properties for running application | ![](https://img.shields.io/badge/-NO-red.svg)      | `N/A`         |
+| `ANALYZER_ALLOWED_URLS` | Comma-separated Analyzer API URLs that the connector may call. Each URL must match exactly | ![](https://img.shields.io/badge/-NO-red.svg) | `https://analyzer.cryptosense.com/api/v2` |

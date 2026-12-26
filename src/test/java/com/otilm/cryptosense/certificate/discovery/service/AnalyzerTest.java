@@ -6,22 +6,16 @@ import com.otilm.api.model.common.attribute.common.content.data.CredentialAttrib
 import com.otilm.api.model.common.attribute.v2.DataAttributeV2;
 import com.otilm.api.model.common.attribute.v2.content.StringAttributeContentV2;
 import com.otilm.cryptosense.certificate.discovery.dto.AnalyzerRequestDto;
-import jakarta.transaction.Transactional;
+import com.otilm.cryptosense.certificate.discovery.service.impl.AnalyzerServiceImpl;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
 
-@SpringBootTest
-@Transactional
-@Rollback
 public class AnalyzerTest {
 
-    @Autowired
     private AnalyzerService analyzerService;
 
     private WireMockServer mockServer;
@@ -34,6 +28,9 @@ public class AnalyzerTest {
         mockServer.start();
 
         WireMock.configureFor("localhost", mockServer.port());
+
+        String url = "http://localhost:" + mockServer.port();
+        analyzerService = new AnalyzerServiceImpl(Set.of(url, url + "/report", url + "/certificate"));
 
         credDto = new CredentialAttributeContentData();
         credDto.setUuid("57fd083e-92c5-411c-964c-5b4e7fe35205");
