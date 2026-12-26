@@ -5,13 +5,14 @@ sidebar_label: Helm
 
 # Deploy with Helm
 
-First [prepare the database and the access to the image](index.md).
+First [prepare the database, the access to the image and the Secret](index.md).
 
 ## 1. Write the values
 
-Save this as `values.yaml`, with the address and the credentials of your database:
+Save this as `values.yaml`, with the address of your database:
 
 ```yaml
+existingSecret: cryptosense-discovery-provider-credentials
 image:
   pullSecrets:
     - ilm-registry
@@ -19,8 +20,6 @@ database:
   host: postgres.example.com
   port: 5432
   name: cryptosense
-  username: cryptosense
-  password: "<DB_PASSWORD>"
 global:
   database:
     pgBouncer:
@@ -28,8 +27,6 @@ global:
 ```
 
 By default, the chart connects through the PgBouncer of the platform, at `pg-bouncer-service:5432`. Turn it off as shown when you use your own database.
-
-The file contains the password of the database, so protect it. The chart stores the password in the Secret `cryptosense-discovery-provider-secret`, and Helm keeps it in its release history.
 
 For a self-hosted Analyzer, also set [`analyzer.allowedUrls`](configuration.md#use-a-self-hosted-analyzer).
 
@@ -118,7 +115,7 @@ The [configuration reference](configuration.md) lists the settings of the connec
 helm show values oci://hub.omnitrustregistry.com/ilm-helm/cryptosense-discovery-provider --version <VERSION>
 ```
 
-Apply a change with `helm upgrade` and the same options as in step 3. After you change the credentials of the database, also restart the pod yourself:
+Apply a change with `helm upgrade` and the same options as in step 3. After you change the Secret, also restart the pod yourself:
 
 ```bash
 kubectl -n ilm rollout restart deployment cryptosense-discovery-provider-deployment

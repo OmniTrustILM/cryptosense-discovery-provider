@@ -63,7 +63,7 @@ spec:
 
   # Create this Secret before you apply the manifest.
   secretRefs:
-    - name: cryptosense-discovery-provider-secret
+    - name: cryptosense-discovery-provider-credentials
       type: env
       keys:
         - secretKey: username

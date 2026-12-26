@@ -39,8 +39,8 @@ spec:
       - name: connector
         requests: { cpu: 100m, memory: 550M }
     database: { initial: 16Mi }
-    scalesWith: Number of certificates in a report of the Analyzer
-    notes: "The database keeps the discovered certificates until their discovery is deleted."
+    scalesWith: Number of certificates in all reports of the discoveries that run at the same time
+    notes: "A discovery keeps the certificates of all its reports in memory until it ends, and a replica runs up to two discoveries at the same time. The database keeps the discovered certificates until their discovery is deleted."
   docs: { path: docs/site }
   deployment:
     kubernetes:
@@ -62,20 +62,20 @@ spec:
           bind: { env: JDBC_URL }
         - name: JDBC_USERNAME
           title: Database user
-          description: Database user. The chart creates the Secret from its database values.
+          description: Database user. The chart reads it from the Secret named by existingSecret, or from the Secret it creates from its database values.
           type: string
           required: true
           secret: true
           advanced: false
-          bind: { secretRef: { name: cryptosense-discovery-provider-secret, key: username } }
+          bind: { secretRef: { name: cryptosense-discovery-provider-credentials, key: username } }
         - name: JDBC_PASSWORD
           title: Database password
-          description: Database password. The chart creates the Secret from its database values.
+          description: Database password. The chart reads it from the Secret named by existingSecret, or from the Secret it creates from its database values.
           type: string
           required: true
           secret: true
           advanced: false
-          bind: { secretRef: { name: cryptosense-discovery-provider-secret, key: password } }
+          bind: { secretRef: { name: cryptosense-discovery-provider-credentials, key: password } }
         - name: ANALYZER_ALLOWED_URLS
           title: Allowed Analyzer URLs
           description: Comma-separated Analyzer API URLs that the connector may call. Each URL must match exactly the URL entered in the discovery. Set it for a self-hosted Analyzer.

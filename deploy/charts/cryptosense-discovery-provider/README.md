@@ -31,7 +31,7 @@ helm show values --version <version> oci://hub.omnitrustregistry.com/ilm-helm/cr
 ```
 Now edit the `values.yaml` according to your desired stated, see [Configurable parameters](#configurable-parameters) for more information.
 
-Set at least `image.pullSecrets` and the `database` values. If you do not use PgBouncer, set `global.database.pgBouncer.enabled` to `false`; otherwise `database.host` and `database.port` have no effect. For a self-hosted Analyzer, set `analyzer.allowedUrls`. [Deploy with Helm](../../../docs/site/deployment/helm.md) shows the complete procedure.
+Set at least `image.pullSecrets`, `existingSecret` and the `database` values. If you do not use PgBouncer, set `global.database.pgBouncer.enabled` to `false`; otherwise `database.host` and `database.port` have no effect. For a self-hosted Analyzer, set `analyzer.allowedUrls`. [Deploy with Helm](../../../docs/site/deployment/helm.md) shows the complete procedure.
 
 **Install**
 
@@ -112,6 +112,7 @@ The following values may be configured:
 |----------------------------------------------|---------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
 | nameOverride                                 | `cryptosense-discovery-provider`            | Override for the chart name. Used as the `app.kubernetes.io/name` selector label value and as input to the fullname helper. Pinned to keep selectors stable across chart renames; changing this requires manual cleanup of existing Deployments. |
 | fullnameOverride                             | `""`                                        | Override for the fully qualified app name.                                                                             |
+| existingSecret                               | `""`                                        | Name of your own Secret with the keys `username` and `password` of the database user. When set, the chart creates no Secret and ignores the user name and the password in the `database` values |
 | replicaCount                                 | `1`                                         | Number of replicas for the application                                                                                 |
 | image.registry                               | `hub.omnitrustregistry.com`                 | Docker registry name for the image                                                                                     |
 | image.repository                             | `ilm-private`                               | Docker image repository name                                                                                           |

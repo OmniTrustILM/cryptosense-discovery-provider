@@ -5,19 +5,9 @@ sidebar_label: Kubernetes Operator
 
 # Deploy with the Kubernetes Operator
 
-First [prepare the database and the access to the image](index.md).
+First [prepare the database, the access to the image and the Secret](index.md).
 
-## 1. Create the Secret
-
-The Secret holds the credentials of the database user:
-
-```bash
-kubectl -n ilm create secret generic cryptosense-discovery-provider-secret \
-  --from-literal=username=cryptosense \
-  --from-literal=password='<DB_PASSWORD>'
-```
-
-## 2. Create the `Connector` resource
+## 1. Create the `Connector` resource
 
 Save this as `cryptosense-discovery-provider.yaml`:
 
@@ -49,7 +39,7 @@ spec:
     - name: JDBC_URL
       value: "jdbc:postgresql://postgres.example.com:5432/cryptosense?characterEncoding=UTF-8"
   secretRefs:
-    - name: cryptosense-discovery-provider-secret
+    - name: cryptosense-discovery-provider-credentials
       type: env
       keys:
         - secretKey: username
@@ -84,7 +74,7 @@ If other workloads share the namespace, or if the platform runs in another one, 
 kubectl apply -f cryptosense-discovery-provider.yaml
 ```
 
-## 3. Check the deployment
+## 2. Check the deployment
 
 ```bash
 kubectl -n ilm get connector cryptosense-discovery-provider
@@ -92,7 +82,7 @@ kubectl -n ilm get connector cryptosense-discovery-provider
 
 Wait until `PHASE` is `Running` and `HEALTHY` is `True`. If the pod does not start, see [Troubleshooting](../troubleshooting.md).
 
-## 4. Register the connector
+## 3. Register the connector
 
 The operator registers only connectors with a v2 interface. Do not add `registration` to the resource. In the platform, add the connector by hand:
 

@@ -7,7 +7,7 @@
 - The ILM operator 1.1.0 or later and its `Connector` CRD.
 - A PostgreSQL database, and a user that may create a schema in it.
 - A Secret with the credentials of the image registry in the namespace of the connector. [Prepare the deployment](../../docs/site/deployment/index.md#2-give-the-cluster-access-to-the-image) shows how to create it.
-- The Secret `cryptosense-discovery-provider-secret` in the same namespace, with the keys `username` and `password` of the database user. [Deploy with the Kubernetes Operator](../../docs/site/deployment/operator.md#1-create-the-secret) shows how to create it.
+- The Secret `cryptosense-discovery-provider-credentials` in the same namespace, with the keys `username` and `password` of the database user. [Prepare the deployment](../../docs/site/deployment/index.md#3-create-the-secret) shows how to create it.
 
 ## Apply the manifest
 

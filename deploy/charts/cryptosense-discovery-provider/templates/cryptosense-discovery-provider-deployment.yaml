@@ -76,12 +76,12 @@ spec:
             - name: JDBC_USERNAME
               valueFrom:
                 secretKeyRef:
-                  name: cryptosense-discovery-provider-secret
+                  name: {{ .Values.existingSecret | default "cryptosense-discovery-provider-secret" | quote }}
                   key: username
             - name: JDBC_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: cryptosense-discovery-provider-secret
+                  name: {{ .Values.existingSecret | default "cryptosense-discovery-provider-secret" | quote }}
                   key: password
             {{- if $additionalEnv }}
               {{- $additionalEnv | nindent 12 }}

@@ -18,8 +18,8 @@ If you deployed the connector with the platform chart, put the chart values unde
 | Variable | Default | Helm chart value | Description |
 |---|---|---|---|
 | `JDBC_URL` | none, required | set from `database.*` | JDBC URL of the PostgreSQL database |
-| `JDBC_USERNAME` | none, required | `database.username` | User of the database |
-| `JDBC_PASSWORD` | none, required | `database.password` | Password of the database user |
+| `JDBC_USERNAME` | none, required | `existingSecret`, key `username` | User of the database |
+| `JDBC_PASSWORD` | none, required | `existingSecret`, key `password` | Password of the database user |
 | `ANALYZER_ALLOWED_URLS` | `https://analyzer.cryptosense.com/api/v2` | `analyzer.allowedUrls` | Analyzer API URLs that the connector may call, separated by commas. See [Use a self-hosted Analyzer](#use-a-self-hosted-analyzer) |
 | `LOGGING_LEVEL_COM_OTILM` | `INFO` | `logging.level` | Level of the log lines of the connector: `TRACE`, `DEBUG`, `INFO`, `WARN` or `ERROR` |
 | `DB_SCHEMA` | `cryptosense` | `additionalEnv.variables` | Schema of the connector in the database |
@@ -27,6 +27,8 @@ If you deployed the connector with the platform chart, put the chart values unde
 | `JAVA_OPTS` | empty | `additionalEnv.variables` | Options of the Java virtual machine, such as `-Xmx512m` |
 
 <!-- /ilm:parameters -->
+
+Without `existingSecret`, the chart creates the Secret `cryptosense-discovery-provider-secret` from `database.username` and `database.password`. Helm then keeps these values in its release history, so prefer your own Secret. Your Secret must have another name than this one.
 
 ## Set a variable that has no chart value
 

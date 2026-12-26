@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Deployment
 
-The connector is one container with a PostgreSQL database. Prepare the database and the access to the image, then deploy with Helm or with the Kubernetes Operator.
+The connector is one container with a PostgreSQL database. Prepare the database, the access to the image and the Secret, then deploy with Helm or with the Kubernetes Operator.
 
 ## Before you begin
 
@@ -37,7 +37,17 @@ kubectl -n ilm create secret docker-registry ilm-registry \
   --docker-username='<USER>' --docker-password='<TOKEN>'
 ```
 
-## 3. Deploy the connector
+## 3. Create the Secret
+
+The Secret holds the credentials of the database user:
+
+```bash
+kubectl -n ilm create secret generic cryptosense-discovery-provider-credentials \
+  --from-literal=username=cryptosense \
+  --from-literal=password='<DB_PASSWORD>'
+```
+
+## 4. Deploy the connector
 
 | | [Helm](helm.md) | [Kubernetes Operator](operator.md) |
 |---|---|---|
@@ -49,7 +59,7 @@ With both methods, you register the connector in the platform by hand.
 
 ### As part of the platform chart
 
-If you install the platform with its Helm chart, you can deploy the connector with it. The connector then uses the database of the platform, so you can skip step 1. Its version is the one that the platform chart brings.
+If you install the platform with its Helm chart, you can deploy the connector with it. The connector then uses the database of the platform, so you can skip steps 1 and 3. Its version is the one that the platform chart brings.
 
 1. [Create the registry Secret](#2-give-the-cluster-access-to-the-image).
 2. [Restrict the network access](helm.md#2-restrict-network-access). Also admit the job that registers the connectors, with this additional entry under `from`:

@@ -48,9 +48,11 @@ A discovery that runs when its pod stops does not continue. It stays in progress
 
 ## Memory
 
-The connector reads all certificates of a report in one answer and keeps them in memory. It cannot import a report if the answer is larger than 100 MB.
+A discovery keeps the certificates of all its reports in memory until it ends. The memory that a replica needs grows with the size of the discoveries that it runs at the same time, up to two. To need less, import single projects or reports instead of `ALL`.
 
-If the connector runs out of memory with large reports, raise the memory limit: with Helm in `image.resources.limits`, with the Kubernetes Operator in `spec.resources.limits`. By default, Java uses only a quarter of the limit for its heap. To give it more, set for example `-Xmx1g` in [`JAVA_OPTS`](deployment/configuration.md#set-a-variable-that-has-no-chart-value).
+The connector reads all certificates of a report in one answer. It cannot import a report if the answer is larger than 100 MB.
+
+If the connector runs out of memory, raise the memory limit: with Helm in `image.resources.limits`, with the Kubernetes Operator in `spec.resources.limits`. By default, Java uses only a quarter of the limit for its heap. To give it more, set for example `-Xmx1g` in [`JAVA_OPTS`](deployment/configuration.md#set-a-variable-that-has-no-chart-value).
 
 ## Back up the database
 

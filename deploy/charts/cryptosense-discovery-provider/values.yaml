@@ -2,6 +2,10 @@
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
+# name of your own Secret with the keys username and password of the database user;
+# when set, the chart creates no Secret and ignores the user name and the password in the database values
+existingSecret: ""
+
 nameOverride: cryptosense-discovery-provider
 fullnameOverride: ""
 

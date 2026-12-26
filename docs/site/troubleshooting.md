@@ -11,7 +11,7 @@ Start with the [log of the connector](operations.md#read-the-log).
 | Symptom | Cause | Solution |
 |---|---|---|
 | The pod is in `ImagePullBackOff` | The cluster has no access to the private image repository | [Create the registry Secret](deployment/index.md#2-give-the-cluster-access-to-the-image) and name it in the values or in the resource |
-| The pod is in `CreateContainerConfigError` | With the Kubernetes Operator, the Secret of the database user is missing or has other keys | [Create the Secret](deployment/operator.md#1-create-the-secret) in the namespace of the connector |
+| The pod is in `CreateContainerConfigError` | The Secret of the database user is missing or has other keys | [Create the Secret](deployment/index.md#3-create-the-secret) in the namespace of the connector |
 | The log says that the connection was refused or timed out | The connector does not reach the database | Check the address and the port. With Helm, check that `global.database.pgBouncer.enabled` is `false` if you do not use PgBouncer |
 | The log says `password authentication failed` | The credentials of the database are wrong | Correct them and restart the pod |
 | The log says that the permission was denied | The database user may not create the schema | Make it the owner of the database, or grant it `CREATE` on the database |
