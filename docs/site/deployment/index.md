@@ -84,7 +84,9 @@ If you install the platform with its Helm chart, you can deploy the connector wi
                app.kubernetes.io/component: test-connection
    ```
 
-   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts. It needs version 1.5.0 of the connector or later: platform chart 2.21.0 installs an older version and ignores `networkPolicy`.
+   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts.
+
+   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: cryptosense-discovery-provider` and admit only the three sources above, on port 8080.
 
    For a self-hosted Analyzer, also set [`analyzer.allowedUrls`](configuration.md#use-a-self-hosted-analyzer) here. The setting needs version 1.5.0 of the connector or later. Earlier versions ignore it and call every URL.
 
