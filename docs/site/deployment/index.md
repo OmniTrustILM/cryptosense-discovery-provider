@@ -52,26 +52,17 @@ kubectl -n ilm create secret generic cryptosense-discovery-provider-credentials 
 | | [Helm](helm.md) | [Kubernetes Operator](operator.md) |
 |---|---|---|
 | You write | A values file | A `Connector` resource |
-| Network access | You restrict it with a NetworkPolicy | The operator creates a NetworkPolicy |
+| Network access | You switch on a NetworkPolicy in the values | The operator creates a NetworkPolicy |
 | Requires | Helm 3.8 or later | Kubernetes Operator 1.1.0 or later |
 
-With both methods, you register the connector in the platform by hand.
+With Helm, you register the connector in the platform by hand, or let the chart do it. With the Kubernetes Operator, you register it by hand.
 
 ### As part of the platform chart
 
 If you install the platform with its Helm chart, you can deploy the connector with it. The connector then uses the database of the platform, so you can skip steps 1 and 3. Its version is the one that the platform chart brings.
 
 1. [Create the registry Secret](#2-give-the-cluster-access-to-the-image).
-2. [Restrict the network access](helm.md#2-restrict-network-access). Also admit the job that registers the connectors, with this additional entry under `from`:
-
-   ```yaml
-   - podSelector:
-       matchLabels:
-         batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
-   ```
-
-   Replace `<PLATFORM_RELEASE>` with the name of the Helm release of the platform.
-3. Add this to the values of the platform, and install or upgrade it:
+2. Add this to the values of the platform, with the name of the Helm release of the platform instead of `<PLATFORM_RELEASE>`:
 
    ```yaml
    cryptosenseDiscoveryProvider:
@@ -79,10 +70,25 @@ If you install the platform with its Helm chart, you can deploy the connector wi
      image:
        pullSecrets:
          - ilm-registry
+     networkPolicy:
+       enabled: true
+       ingress:
+         - podSelector:
+             matchLabels:
+               app.kubernetes.io/name: platform-core
+         - podSelector:
+             matchLabels:
+               batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
+         - podSelector:
+             matchLabels:
+               app.kubernetes.io/component: test-connection
    ```
+
+   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts. It needs version 1.5.0 of the connector or later: platform chart 2.21.0 installs an older version and ignores `networkPolicy`.
 
    For a self-hosted Analyzer, also set [`analyzer.allowedUrls`](configuration.md#use-a-self-hosted-analyzer) here. The setting needs version 1.5.0 of the connector or later. Earlier versions ignore it and call every URL.
 
+3. Install or upgrade the platform.
 4. In the platform, approve the connector `Cryptosense-Discovery-Provider`. If it does not exist, [register it](helm.md#5-register-the-connector).
 
 ## Sizing

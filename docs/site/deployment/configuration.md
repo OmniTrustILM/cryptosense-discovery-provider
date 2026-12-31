@@ -28,7 +28,7 @@ If you deployed the connector with the platform chart, put the chart values unde
 
 <!-- /ilm:parameters -->
 
-Without `existingSecret`, the chart creates the Secret `cryptosense-discovery-provider-secret` from `database.username` and `database.password`. Helm then keeps these values in its release history, so prefer your own Secret. Your Secret must have another name than this one.
+Without `existingSecret`, the chart creates the Secret `cryptosense-discovery-provider-secret` from `database.username` and `database.password`. Helm then keeps these values in its release history, so prefer your own Secret. Your Secret must have another name than this one. When you change the user name or the password in the values and upgrade, the pod restarts.
 
 ## Set a variable that has no chart value
 

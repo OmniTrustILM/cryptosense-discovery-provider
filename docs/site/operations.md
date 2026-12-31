@@ -94,4 +94,5 @@ Also check these changes:
 | The optional properties file is `/etc/cryptosense-discovery-provider/cryptosense-discovery-provider.properties`. The connector no longer reads `/etc/czertainly-cryptosense-discovery/czertainly-cryptosense-discovery.properties` | Change the mount if you use this file |
 | The metadata **Certificate ID** of new discoveries holds the ID in the Analyzer. Before, it held the URL | Adapt filters that use it |
 | Helm chart: `replicaCount` takes effect. Before, `global.replicaCount` always replaced it | Check the value |
-| Helm chart: the `autoscaling` values are gone. They never created an autoscaler | The chart always sets the number of replicas, so remove an autoscaler of your own |
+| Helm chart: the `autoscaling` values are gone. They never created an autoscaler | Remove them. With `autoscaling.enabled: true`, the chart does not set the number of replicas, and `replicaCount` has no effect. Without it, the chart always sets the number, so also remove an autoscaler of your own |
+| Helm chart: `securityContext` takes effect. Before, it did nothing | If you set it, the pod and all its containers get the settings of the restricted Pod Security Standard, and a sidecar that runs as root does not start. Remove the value to keep the previous behavior |
