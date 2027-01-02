@@ -62,7 +62,7 @@ With Helm, you register the connector in the platform by hand, or let the chart 
 If you install the platform with its Helm chart, you can deploy the connector with it. The connector then uses the database of the platform, so you can skip steps 1 and 3. Its version is the one that the platform chart brings.
 
 1. [Create the registry Secret](#2-give-the-cluster-access-to-the-image).
-2. Add this to the values of the platform, with the name of the Helm release of the platform instead of `<PLATFORM_RELEASE>`:
+2. Add this to the values of the platform:
 
    ```yaml
    cryptosenseDiscoveryProvider:
@@ -78,15 +78,16 @@ If you install the platform with its Helm chart, you can deploy the connector wi
                app.kubernetes.io/name: platform-core
          - podSelector:
              matchLabels:
-               batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job
-         - podSelector:
-             matchLabels:
                app.kubernetes.io/component: test-connection
    ```
 
-   The policy [restricts the network access](helm.md#2-restrict-network-access) to ILM Core, to the job that registers the connectors, and to the pod that `helm test` starts.
+   The policy [restricts the network access](helm.md#2-restrict-network-access): it admits ILM Core and every pod in the namespace with the label `app.kubernetes.io/component: test-connection`, including the test pods of other connectors.
 
-   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: cryptosense-discovery-provider` and admit only the three sources above, on port 8080.
+   **Platform chart 2.21.0 ignores `networkPolicy`**, because it installs a version of the connector before 1.5.0. With this platform chart, create a NetworkPolicy of your own before you continue. It must select the pods with the label `app.kubernetes.io/name: cryptosense-discovery-provider` and admit only these sources on port 8080:
+
+   - ILM Core, with the label `app.kubernetes.io/name: platform-core`
+   - the job that registers the connectors, which calls the connector in this version, with the label `batch.kubernetes.io/job-name: <PLATFORM_RELEASE>-register-connectors-job`; `<PLATFORM_RELEASE>` is the name of the Helm release of the platform
+   - the pod that `helm test` starts, with the label `app.kubernetes.io/name: cryptosense-discovery-provider`
 
    For a self-hosted Analyzer, also set [`analyzer.allowedUrls`](configuration.md#use-a-self-hosted-analyzer) here. The setting needs version 1.5.0 of the connector or later. Earlier versions ignore it and call every URL.
 
